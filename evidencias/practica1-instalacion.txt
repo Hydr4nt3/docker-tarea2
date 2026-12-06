@@ -1,0 +1,52 @@
+
+$ docker --version
+Docker version 29.7.2, build a7dcaa6
+
+$ docker compose version
+Docker Compose version v5.4.0
+
+$ docker info --format 'Servidor: {{.ServerVersion}} | SO: {{.OperatingSystem}} | Arquitectura: {{.Architecture}} | CPUs: {{.NCPU}} | Memoria: {{.MemTotal}}'
+Servidor: 29.7.2 | SO: Docker Desktop | Arquitectura: aarch64 | CPUs: 10 | Memoria: 10416644096
+
+$ docker run --name hola-docker hello-world
+Unable to find image 'hello-world:latest' locally
+latest: Pulling from library/hello-world
+58dee6a49ef1: Pulling fs layer
+58dee6a49ef1: Download complete
+58dee6a49ef1: Pull complete
+c3bdf82c34d1: Download complete
+Digest: sha256:1e4c05b897a751332ce85c7e9449da2d93514ea2dea6dbb0e2753c9e949b2bfa
+Status: Downloaded newer image for hello-world:latest
+
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+
+To generate this message, Docker took the following steps:
+ 1. The Docker client contacted the Docker daemon.
+ 2. The Docker daemon pulled the "hello-world" image from the Docker Hub.
+    (arm64v8)
+ 3. The Docker daemon created a new container from that image which runs the
+    executable that produces the output you are currently reading.
+ 4. The Docker daemon streamed that output to the Docker client, which sent it
+    to your terminal.
+
+To try something more ambitious, you can run an Ubuntu container with:
+ $ docker run -it ubuntu bash
+
+Share images, automate workflows, and more with a free Docker ID:
+ https://hub.docker.com/
+
+For more examples and ideas, visit:
+ https://docs.docker.com/get-started/
+
+
+$ docker ps -a --filter name=hola-docker
+CONTAINER ID   IMAGE         COMMAND    CREATED                  STATUS                              PORTS     NAMES
+981b982e969d   hello-world   "/hello"   Less than a second ago   Exited (0) Less than a second ago             hola-docker
+
+$ docker images hello-world
+IMAGE                ID             DISK USAGE   CONTENT SIZE   EXTRA
+hello-world:latest   1e4c05b897a7       22.6kB         10.3kB   U    
+
+$ docker rm hola-docker
+hola-docker

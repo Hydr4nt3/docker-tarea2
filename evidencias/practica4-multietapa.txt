@@ -1,0 +1,153 @@
+
+$ find . -type f | sort
+./analizar.py
+./Dockerfile
+./generar.R
+
+$ docker build --progress=plain -t proyecto4-multietapa:latest .
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 445B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 4.3s
+
+#3 [internal] load metadata for docker.io/library/r-base:latest
+#3 DONE 4.4s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 660B done
+#5 DONE 0.0s
+
+#6 [stage-1 1/4] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#6 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#6 sha256:226fb6b313b12ce882faf519cb42d6e89f8063b552103e61753eb9573b63fd13 248B / 248B 0.1s done
+#6 sha256:cb82b968e30a0eaf3f0c3a4e1a996dacd981119f68d33d1febff34c1122fb106 0B / 12.06MB 0.2s
+#6 sha256:cb82b968e30a0eaf3f0c3a4e1a996dacd981119f68d33d1febff34c1122fb106 7.34MB / 12.06MB 0.3s
+#6 sha256:b37b16754da2430b6225ca41d206fdf4b06d72f378fa321a86dc20ee5823f6d8 0B / 1.27MB 0.2s
+#6 sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6 0B / 30.20MB 0.2s
+#6 sha256:cb82b968e30a0eaf3f0c3a4e1a996dacd981119f68d33d1febff34c1122fb106 12.06MB / 12.06MB 0.4s done
+#6 sha256:b37b16754da2430b6225ca41d206fdf4b06d72f378fa321a86dc20ee5823f6d8 1.27MB / 1.27MB 0.5s done
+#6 sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6 2.10MB / 30.20MB 0.5s
+#6 sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6 12.58MB / 30.20MB 0.6s
+#6 sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6 23.07MB / 30.20MB 0.8s
+#6 sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6 30.20MB / 30.20MB 0.9s done
+#6 extracting sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6
+#6 extracting sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6 0.4s done
+#6 DONE 1.3s
+
+#7 [build 1/4] FROM docker.io/library/r-base:latest@sha256:5e9d21c92dc45630f439aa9931212387d0852227bcfbd1615b10286c4552d12d
+#7 resolve docker.io/library/r-base:latest@sha256:5e9d21c92dc45630f439aa9931212387d0852227bcfbd1615b10286c4552d12d 0.0s done
+#7 sha256:6a402ae9e1485cba329f4126bbd3c0a714c3b0149f7c2c57725997d2dc892ace 9.44MB / 289.89MB 1.1s
+#7 sha256:67fac465a6667fa30c333f6b837e2d634e1db17d55ac39c9f213faece6463286 419B / 419B 0.2s done
+#7 sha256:7741e1f794e4783c358f3b834c6b276a3b23c8dbbeac8f3e823662bb87447164 868.64kB / 868.64kB 0.4s done
+#7 sha256:3a16d284a4772987de07c9da54c8a9b5a5301c413e3aac6e2968e441971000b5 12.58MB / 27.07MB 0.6s
+#7 sha256:c0785d07657ccf4cfad1b127f7c11bfb5fd463b733e1b10978702aca76440b16 3.31kB / 3.31kB 0.1s done
+#7 sha256:01607144353775a70d512c3abff11b6d05d618e99c9005fa4a970fb5a9dd1b9a 0B / 49.96MB 0.3s
+#7 sha256:3a16d284a4772987de07c9da54c8a9b5a5301c413e3aac6e2968e441971000b5 20.97MB / 27.07MB 0.8s
+#7 ...
+
+#6 [stage-1 1/4] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#6 extracting sha256:b37b16754da2430b6225ca41d206fdf4b06d72f378fa321a86dc20ee5823f6d8 0.0s done
+#6 extracting sha256:cb82b968e30a0eaf3f0c3a4e1a996dacd981119f68d33d1febff34c1122fb106 0.2s done
+#6 extracting sha256:226fb6b313b12ce882faf519cb42d6e89f8063b552103e61753eb9573b63fd13 done
+#6 DONE 1.5s
+
+#7 [build 1/4] FROM docker.io/library/r-base:latest@sha256:5e9d21c92dc45630f439aa9931212387d0852227bcfbd1615b10286c4552d12d
+#7 sha256:3a16d284a4772987de07c9da54c8a9b5a5301c413e3aac6e2968e441971000b5 27.07MB / 27.07MB 0.9s done
+#7 sha256:01607144353775a70d512c3abff11b6d05d618e99c9005fa4a970fb5a9dd1b9a 4.19MB / 49.96MB 0.6s
+#7 ...
+
+#8 [stage-1 2/4] WORKDIR /app
+#8 DONE 0.2s
+
+#7 [build 1/4] FROM docker.io/library/r-base:latest@sha256:5e9d21c92dc45630f439aa9931212387d0852227bcfbd1615b10286c4552d12d
+#7 ...
+
+#9 [stage-1 3/4] COPY analizar.py .
+#9 DONE 0.0s
+
+#7 [build 1/4] FROM docker.io/library/r-base:latest@sha256:5e9d21c92dc45630f439aa9931212387d0852227bcfbd1615b10286c4552d12d
+#7 sha256:01607144353775a70d512c3abff11b6d05d618e99c9005fa4a970fb5a9dd1b9a 9.44MB / 49.96MB 0.9s
+#7 sha256:6a402ae9e1485cba329f4126bbd3c0a714c3b0149f7c2c57725997d2dc892ace 26.21MB / 289.89MB 2.0s
+#7 sha256:01607144353775a70d512c3abff11b6d05d618e99c9005fa4a970fb5a9dd1b9a 14.68MB / 49.96MB 1.2s
+#7 sha256:01607144353775a70d512c3abff11b6d05d618e99c9005fa4a970fb5a9dd1b9a 19.92MB / 49.96MB 1.4s
+#7 sha256:01607144353775a70d512c3abff11b6d05d618e99c9005fa4a970fb5a9dd1b9a 25.17MB / 49.96MB 1.5s
+#7 sha256:6a402ae9e1485cba329f4126bbd3c0a714c3b0149f7c2c57725997d2dc892ace 42.99MB / 289.89MB 2.4s
+#7 sha256:01607144353775a70d512c3abff11b6d05d618e99c9005fa4a970fb5a9dd1b9a 30.41MB / 49.96MB 1.7s
+#7 sha256:01607144353775a70d512c3abff11b6d05d618e99c9005fa4a970fb5a9dd1b9a 35.65MB / 49.96MB 1.8s
+#7 sha256:01607144353775a70d512c3abff11b6d05d618e99c9005fa4a970fb5a9dd1b9a 40.89MB / 49.96MB 2.0s
+#7 sha256:6a402ae9e1485cba329f4126bbd3c0a714c3b0149f7c2c57725997d2dc892ace 61.87MB / 289.89MB 2.9s
+#7 sha256:01607144353775a70d512c3abff11b6d05d618e99c9005fa4a970fb5a9dd1b9a 46.14MB / 49.96MB 2.1s
+#7 sha256:01607144353775a70d512c3abff11b6d05d618e99c9005fa4a970fb5a9dd1b9a 49.96MB / 49.96MB 2.2s done
+#7 sha256:6a402ae9e1485cba329f4126bbd3c0a714c3b0149f7c2c57725997d2dc892ace 77.59MB / 289.89MB 3.2s
+#7 extracting sha256:01607144353775a70d512c3abff11b6d05d618e99c9005fa4a970fb5a9dd1b9a
+#7 sha256:6a402ae9e1485cba329f4126bbd3c0a714c3b0149f7c2c57725997d2dc892ace 99.61MB / 289.89MB 3.5s
+#7 extracting sha256:01607144353775a70d512c3abff11b6d05d618e99c9005fa4a970fb5a9dd1b9a 0.6s done
+#7 sha256:6a402ae9e1485cba329f4126bbd3c0a714c3b0149f7c2c57725997d2dc892ace 122.68MB / 289.89MB 3.8s
+#7 extracting sha256:c0785d07657ccf4cfad1b127f7c11bfb5fd463b733e1b10978702aca76440b16 done
+#7 extracting sha256:3a16d284a4772987de07c9da54c8a9b5a5301c413e3aac6e2968e441971000b5
+#7 extracting sha256:3a16d284a4772987de07c9da54c8a9b5a5301c413e3aac6e2968e441971000b5 0.2s done
+#7 extracting sha256:7741e1f794e4783c358f3b834c6b276a3b23c8dbbeac8f3e823662bb87447164 0.0s done
+#7 extracting sha256:67fac465a6667fa30c333f6b837e2d634e1db17d55ac39c9f213faece6463286 done
+#7 sha256:6a402ae9e1485cba329f4126bbd3c0a714c3b0149f7c2c57725997d2dc892ace 146.80MB / 289.89MB 4.1s
+#7 sha256:6a402ae9e1485cba329f4126bbd3c0a714c3b0149f7c2c57725997d2dc892ace 170.92MB / 289.89MB 4.4s
+#7 sha256:6a402ae9e1485cba329f4126bbd3c0a714c3b0149f7c2c57725997d2dc892ace 197.13MB / 289.89MB 4.7s
+#7 sha256:6a402ae9e1485cba329f4126bbd3c0a714c3b0149f7c2c57725997d2dc892ace 224.40MB / 289.89MB 5.0s
+#7 sha256:6a402ae9e1485cba329f4126bbd3c0a714c3b0149f7c2c57725997d2dc892ace 250.61MB / 289.89MB 5.3s
+#7 sha256:6a402ae9e1485cba329f4126bbd3c0a714c3b0149f7c2c57725997d2dc892ace 278.92MB / 289.89MB 5.6s
+#7 sha256:6a402ae9e1485cba329f4126bbd3c0a714c3b0149f7c2c57725997d2dc892ace 289.89MB / 289.89MB 5.7s done
+#7 extracting sha256:6a402ae9e1485cba329f4126bbd3c0a714c3b0149f7c2c57725997d2dc892ace
+#7 extracting sha256:6a402ae9e1485cba329f4126bbd3c0a714c3b0149f7c2c57725997d2dc892ace 2.3s done
+#7 DONE 8.2s
+
+#10 [build 2/4] WORKDIR /app
+#10 DONE 0.4s
+
+#11 [build 3/4] COPY generar.R .
+#11 DONE 0.0s
+
+#12 [build 4/4] RUN Rscript generar.R
+#12 0.134 [1] "resultado.csv creado correctamente"
+#12 DONE 0.1s
+
+#13 [stage-1 4/4] COPY --from=build /app/resultado.csv .
+#13 DONE 0.0s
+
+#14 exporting to image
+#14 exporting layers 0.0s done
+#14 exporting manifest sha256:c97feb7f6e65d47ab72bb80906ce147a3dc15c8e2135196cd34a1cbd6d91707e done
+#14 exporting config sha256:f0abbeb97746e605cf680c1faaf4951772c97f956bac8f80a8d1e5563e67779e done
+#14 exporting attestation manifest sha256:13d9256e1f876012d1a82873075381624c81d9eb7670d89acf5e3f4c70b866ed done
+#14 exporting manifest list sha256:3a9575506eb3d3d581dd1caf8bb07ba66dd2bd8a46784c75faa4356064a396a9 done
+#14 naming to docker.io/library/proyecto4-multietapa:latest done
+#14 unpacking to docker.io/library/proyecto4-multietapa:latest 0.0s done
+#14 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/qtucx7lxhatgfhw6uzg6ojkag
+
+$ docker images proyecto4-multietapa
+IMAGE                         ID             DISK USAGE   CONTENT SIZE   EXTRA
+proyecto4-multietapa:latest   3a9575506eb3        203MB         43.5MB        
+
+$ docker images r-base
+IMAGE   ID             DISK USAGE   CONTENT SIZE   EXTRA
+
+$ docker run --rm proyecto4-multietapa:latest
+Edades: [25, 31, 28]
+Edad promedio: 28.0
+
+$ docker run --rm proyecto4-multietapa:latest cat /app/resultado.csv
+"nombre","edad","edad_doble"
+"Ana",25,50
+"Carlos",31,62
+"Laura",28,56
+
+$ docker run --rm --entrypoint sh proyecto4-multietapa:latest -c "command -v R || echo 'R no está instalado en la imagen final'"
+R no está instalado en la imagen final

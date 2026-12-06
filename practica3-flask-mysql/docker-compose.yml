@@ -1,0 +1,31 @@
+services:
+
+  # Base de datos. "db" funciona como hostname dentro de la red de Compose.
+  db:
+    # mysql:8.0 (la práctica original usa 5.7, que no tiene versión para
+    # procesadores ARM como Apple Silicon).
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: example
+      MYSQL_DATABASE: test_db
+    volumes:
+      # Volumen persistente con los datos de MySQL.
+      - db_data:/var/lib/mysql
+      # Script de inicialización, montado en solo lectura.
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  # Aplicación Flask construida con el Dockerfile de esta carpeta.
+  web:
+    build: .
+    # 5001 en la Mac -> 5000 dentro del contenedor.
+    # (en macOS el puerto 5000 lo ocupa el receptor de AirPlay)
+    ports:
+      - "5001:5000"
+    depends_on:
+      - db
+    restart: on-failure
+    volumes:
+      - .:/app
+
+volumes:
+  db_data:

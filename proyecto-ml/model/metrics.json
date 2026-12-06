@@ -1,0 +1,23 @@
+{
+  "dataset": "sklearn diabetes (442 pacientes)",
+  "model": "StandardScaler + GradientBoostingRegressor",
+  "features": [
+    "age",
+    "sex",
+    "bmi",
+    "bp",
+    "tc",
+    "ldl",
+    "hdl",
+    "tch",
+    "ltg",
+    "glu"
+  ],
+  "n_train": 353,
+  "n_test": 89,
+  "cv_r2_mean": 0.4456,
+  "test_r2": 0.4092,
+  "test_mae": 41.63,
+  "baseline_mae": 61.14,
+  "trained_at": "2026-12-06T18:11:41+00:00"
+}

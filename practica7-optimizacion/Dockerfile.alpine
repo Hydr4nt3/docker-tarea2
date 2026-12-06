@@ -1,0 +1,8 @@
+# Imagen base Alpine (muy pequeña, usa musl en lugar de glibc)
+FROM python:3.12-alpine
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY script.py .
+COPY data.csv .
+CMD ["python", "script.py"]

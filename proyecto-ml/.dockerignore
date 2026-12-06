@@ -1,0 +1,10 @@
+# Archivos que no deben entrar al contexto de construcción
+__pycache__/
+*.pyc
+.git/
+.venv/
+.ipynb_checkpoints/
+data/
+*.tar
+evidencias/
+README.md

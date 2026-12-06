@@ -1,0 +1,453 @@
+
+$ find . -type f -not -path './model/*' -not -path './data/*' | sort
+./.dockerignore
+./app/main.py
+./Dockerfile
+./Dockerfile.train
+./ejemplo_paciente.json
+./requirements.txt
+./train.py
+## 1) Entrenamiento dentro de un contenedor; el modelo se guarda en ./model mediante un volumen
+
+$ docker build --progress=plain -f Dockerfile.train -t diabetes-train .
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.train
+#1 transferring dockerfile: 345B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.11-slim
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 188B done
+#3 DONE 0.0s
+
+#4 [1/5] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#4 resolve docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 0.0s done
+#4 DONE 0.0s
+
+#5 [2/5] WORKDIR /app
+#5 CACHED
+
+#6 [internal] load build context
+#6 transferring context: 2.99kB done
+#6 DONE 0.0s
+
+#7 [3/5] COPY requirements.txt .
+#7 DONE 0.0s
+
+#8 [4/5] RUN pip install --no-cache-dir -r requirements.txt
+#8 0.763 Collecting fastapi==0.115.5 (from -r requirements.txt (line 1))
+#8 0.806   Downloading fastapi-0.115.5-py3-none-any.whl.metadata (27 kB)
+#8 0.839 Collecting uvicorn==0.30.6 (from uvicorn[standard]==0.30.6->-r requirements.txt (line 2))
+#8 0.851   Downloading uvicorn-0.30.6-py3-none-any.whl.metadata (6.6 kB)
+#8 0.913 Collecting scikit-learn==1.5.2 (from -r requirements.txt (line 3))
+#8 0.925   Downloading scikit_learn-1.5.2-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (13 kB)
+#8 0.998 Collecting pandas==2.2.3 (from -r requirements.txt (line 4))
+#8 1.010   Downloading pandas-2.2.3-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.whl.metadata (89 kB)
+#8 1.022      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 89.9/89.9 kB 7.7 MB/s eta 0:00:00
+#8 1.048 Collecting joblib==1.4.2 (from -r requirements.txt (line 5))
+#8 1.060   Downloading joblib-1.4.2-py3-none-any.whl.metadata (5.4 kB)
+#8 1.130 Collecting pydantic==2.9.2 (from -r requirements.txt (line 6))
+#8 1.143   Downloading pydantic-2.9.2-py3-none-any.whl.metadata (149 kB)
+#8 1.147      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 149.4/149.4 kB 41.9 MB/s eta 0:00:00
+#8 1.180 Collecting starlette<0.42.0,>=0.40.0 (from fastapi==0.115.5->-r requirements.txt (line 1))
+#8 1.192   Downloading starlette-0.41.3-py3-none-any.whl.metadata (6.0 kB)
+#8 1.214 Collecting typing-extensions>=4.8.0 (from fastapi==0.115.5->-r requirements.txt (line 1))
+#8 1.226   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#8 1.250 Collecting click>=7.0 (from uvicorn==0.30.6->uvicorn[standard]==0.30.6->-r requirements.txt (line 2))
+#8 1.262   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#8 1.277 Collecting h11>=0.8 (from uvicorn==0.30.6->uvicorn[standard]==0.30.6->-r requirements.txt (line 2))
+#8 1.289   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#8 1.422 Collecting numpy>=1.19.5 (from scikit-learn==1.5.2->-r requirements.txt (line 3))
+#8 1.436   Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl.metadata (6.6 kB)
+#8 1.503 Collecting scipy>=1.6.0 (from scikit-learn==1.5.2->-r requirements.txt (line 3))
+#8 1.516   Downloading scipy-1.17.1-cp311-cp311-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl.metadata (62 kB)
+#8 1.516      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.1/62.1 kB 663.6 MB/s eta 0:00:00
+#8 1.536 Collecting threadpoolctl>=3.1.0 (from scikit-learn==1.5.2->-r requirements.txt (line 3))
+#8 1.546   Downloading threadpoolctl-3.8.0-py3-none-any.whl.metadata (29 kB)
+#8 1.590 Collecting python-dateutil>=2.8.2 (from pandas==2.2.3->-r requirements.txt (line 4))
+#8 1.602   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+#8 1.647 Collecting pytz>=2020.1 (from pandas==2.2.3->-r requirements.txt (line 4))
+#8 1.657   Downloading pytz-2026.6-py2.py3-none-any.whl.metadata (22 kB)
+#8 1.680 Collecting tzdata>=2022.7 (from pandas==2.2.3->-r requirements.txt (line 4))
+#8 1.692   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+#8 1.710 Collecting annotated-types>=0.6.0 (from pydantic==2.9.2->-r requirements.txt (line 6))
+#8 1.722   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#8 2.055 Collecting pydantic-core==2.23.4 (from pydantic==2.9.2->-r requirements.txt (line 6))
+#8 2.073   Downloading pydantic_core-2.23.4-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (6.6 kB)
+#8 2.104 Collecting httptools>=0.5.0 (from uvicorn[standard]==0.30.6->-r requirements.txt (line 2))
+#8 2.116   Downloading httptools-0.9.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (3.5 kB)
+#8 2.160 Collecting python-dotenv>=0.13 (from uvicorn[standard]==0.30.6->-r requirements.txt (line 2))
+#8 2.173   Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+#8 2.202 Collecting pyyaml>=5.1 (from uvicorn[standard]==0.30.6->-r requirements.txt (line 2))
+#8 2.214   Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (2.3 kB)
+#8 2.243 Collecting uvloop!=0.15.0,!=0.15.1,>=0.14.0 (from uvicorn[standard]==0.30.6->-r requirements.txt (line 2))
+#8 2.256   Downloading uvloop-0.23.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (5.1 kB)
+#8 2.300 Collecting watchfiles>=0.13 (from uvicorn[standard]==0.30.6->-r requirements.txt (line 2))
+#8 2.312   Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (4.9 kB)
+#8 2.380 Collecting websockets>=10.4 (from uvicorn[standard]==0.30.6->-r requirements.txt (line 2))
+#8 2.393   Downloading websockets-17.4-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (6.3 kB)
+#8 2.436 Collecting anyio<5,>=3.4.0 (from starlette<0.42.0,>=0.40.0->fastapi==0.115.5->-r requirements.txt (line 1))
+#8 2.447   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#8 2.477 Collecting idna>=2.8 (from anyio<5,>=3.4.0->starlette<0.42.0,>=0.40.0->fastapi==0.115.5->-r requirements.txt (line 1))
+#8 2.490   Downloading idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+#8 2.507 Downloading fastapi-0.115.5-py3-none-any.whl (94 kB)
+#8 2.510    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 94.9/94.9 kB 30.6 MB/s eta 0:00:00
+#8 2.521 Downloading uvicorn-0.30.6-py3-none-any.whl (62 kB)
+#8 2.522    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.8/62.8 kB 603.7 MB/s eta 0:00:00
+#8 2.612 Downloading scikit_learn-1.5.2-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (12.5 MB)
+#8 2.832    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.5/12.5 MB 59.8 MB/s eta 0:00:00
+#8 2.848 Downloading pandas-2.2.3-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (15.6 MB)
+#8 3.053    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.6/15.6 MB 76.5 MB/s eta 0:00:00
+#8 3.068 Downloading joblib-1.4.2-py3-none-any.whl (301 kB)
+#8 3.075    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 301.8/301.8 kB 102.4 MB/s eta 0:00:00
+#8 3.092 Downloading pydantic-2.9.2-py3-none-any.whl (434 kB)
+#8 3.098    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 434.9/434.9 kB 119.4 MB/s eta 0:00:00
+#8 3.114 Downloading pydantic_core-2.23.4-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (1.8 MB)
+#8 3.136    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.8/1.8 MB 90.5 MB/s eta 0:00:00
+#8 3.149 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#8 3.164 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#8 3.168    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 126.2/126.2 kB 164.3 MB/s eta 0:00:00
+#8 3.181 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#8 3.196 Downloading httptools-0.9.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (498 kB)
+#8 3.204    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 498.1/498.1 kB 99.5 MB/s eta 0:00:00
+#8 3.222 Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl (16.0 MB)
+#8 3.415    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.0/16.0 MB 83.5 MB/s eta 0:00:00
+#8 3.429 Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+#8 3.432    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 92.9/92.9 kB 198.3 MB/s eta 0:00:00
+#8 3.446 Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+#8 3.462 Downloading pytz-2026.6-py2.py3-none-any.whl (506 kB)
+#8 3.467    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 506.3/506.3 kB 241.7 MB/s eta 0:00:00
+#8 3.480 Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (810 kB)
+#8 3.492    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 810.9/810.9 kB 85.5 MB/s eta 0:00:00
+#8 3.507 Downloading scipy-1.17.1-cp311-cp311-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl (33.1 MB)
+#8 3.882    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 33.1/33.1 MB 86.4 MB/s eta 0:00:00
+#8 3.896 Downloading starlette-0.41.3-py3-none-any.whl (73 kB)
+#8 3.898    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 73.2/73.2 kB 62.1 MB/s eta 0:00:00
+#8 3.910 Downloading threadpoolctl-3.8.0-py3-none-any.whl (32 kB)
+#8 3.924 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#8 3.926    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.6/45.6 kB 282.2 MB/s eta 0:00:00
+#8 3.947 Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+#8 3.953    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 348.2/348.2 kB 99.1 MB/s eta 0:00:00
+#8 3.965 Downloading uvloop-0.23.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (3.9 MB)
+#8 4.009    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 94.2 MB/s eta 0:00:00
+#8 4.025 Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (454 kB)
+#8 4.032    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 455.0/455.0 kB 87.6 MB/s eta 0:00:00
+#8 4.046 Downloading websockets-17.4-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (227 kB)
+#8 4.051    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 227.3/227.3 kB 131.2 MB/s eta 0:00:00
+#8 4.066 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#8 4.068    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 134.5/134.5 kB 232.3 MB/s eta 0:00:00
+#8 4.082 Downloading idna-3.21-py3-none-any.whl (69 kB)
+#8 4.085    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 69.8/69.8 kB 202.2 MB/s eta 0:00:00
+#8 4.246 Installing collected packages: pytz, websockets, uvloop, tzdata, typing-extensions, threadpoolctl, pyyaml, python-dotenv, numpy, joblib, idna, httptools, h11, click, annotated-types, uvicorn, scipy, python-dateutil, pydantic-core, anyio, watchfiles, starlette, scikit-learn, pydantic, pandas, fastapi
+#8 9.602 Successfully installed annotated-types-0.8.0 anyio-4.16.0 click-8.5.1 fastapi-0.115.5 h11-0.16.0 httptools-0.9.0 idna-3.21 joblib-1.4.2 numpy-2.4.6 pandas-2.2.3 pydantic-2.9.2 pydantic-core-2.23.4 python-dateutil-4.0.0 python-dotenv-1.2.4 pytz-2026.6 pyyaml-6.0.4 scikit-learn-1.5.2 scipy-1.17.1 starlette-0.41.3 threadpoolctl-3.8.0 typing-extensions-4.16.0 tzdata-2026.6 uvicorn-0.30.6 uvloop-0.23.0 watchfiles-1.3.0 websockets-17.4
+#8 9.602 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+#8 9.673 
+#8 9.673 [notice] A new release of pip is available: 24.0 -> 26.3
+#8 9.673 [notice] To update, run: pip install --upgrade pip
+#8 DONE 10.0s
+
+#9 [5/5] COPY train.py .
+#9 DONE 0.0s
+
+#10 exporting to image
+#10 exporting layers
+#10 exporting layers 5.7s done
+#10 exporting manifest sha256:119d93ef666d6a0aa63e42b71c9c6f954975f7260d0b58a9ecd5103c4ef290b5 done
+#10 exporting config sha256:71d56a8021022cf4d03a139926e09f302b53b56c3641b020a6fe612aa963eb68 done
+#10 exporting attestation manifest sha256:1b7fe4e09a28232205f39acc00c2d8d9a06dde4d3c5e1d978fa3a051f0d100d9 done
+#10 exporting manifest list sha256:c921c566a7860f9abd51b37881c0632ad82c2b2012fd186393d8ae4e35c3ffa7 done
+#10 naming to docker.io/library/diabetes-train:latest done
+#10 unpacking to docker.io/library/diabetes-train:latest
+#10 unpacking to docker.io/library/diabetes-train:latest 1.3s done
+#10 DONE 7.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/oc6kd7iprqu6c6as8t8i5bpwr
+
+$ docker run --rm -v "$(pwd)/model:/app/model" -v "$(pwd)/data:/app/data" diabetes-train
+Dataset: 442 pacientes, 10 variables -> ['age', 'sex', 'bmi', 'bp', 'tc', 'ldl', 'hdl', 'tch', 'ltg', 'glu']
+{
+  "dataset": "sklearn diabetes (442 pacientes)",
+  "model": "StandardScaler + GradientBoostingRegressor",
+  "features": [
+    "age",
+    "sex",
+    "bmi",
+    "bp",
+    "tc",
+    "ldl",
+    "hdl",
+    "tch",
+    "ltg",
+    "glu"
+  ],
+  "n_train": 353,
+  "n_test": 89,
+  "cv_r2_mean": 0.4456,
+  "test_r2": 0.4092,
+  "test_mae": 41.63,
+  "baseline_mae": 61.14,
+  "trained_at": "2026-12-06T18:11:41+00:00"
+}
+Modelo guardado en model/model.joblib
+
+$ ls -lh model data
+data:
+total 56
+-rw-r--r--  1 hydr4nte  staff    25K  6 dic 12:11 diabetes.csv
+
+model:
+total 464
+-rw-r--r--  1 hydr4nte  staff   406B  6 dic 12:11 metrics.json
+-rw-r--r--  1 hydr4nte  staff   224K  6 dic 12:11 model.joblib
+## 2) Imagen de la API con el modelo entrenado
+
+$ cat Dockerfile
+# Imagen de la API de predicción (FastAPI + modelo ya entrenado)
+FROM python:3.11-slim
+
+# Variables para logs inmediatos y sin archivos .pyc
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+# 1) Dependencias primero: esta capa se reutiliza de la caché si solo cambia el código
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# 2) Código de la API y modelo entrenado
+COPY app/ app/
+COPY model/ model/
+
+# Puerto en el que escucha uvicorn dentro del contenedor
+EXPOSE 8000
+
+# Servidor ASGI: 0.0.0.0 para aceptar conexiones desde fuera del contenedor
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+$ cat .dockerignore
+# Archivos que no deben entrar al contexto de construcción
+__pycache__/
+*.pyc
+.git/
+.venv/
+.ipynb_checkpoints/
+data/
+*.tar
+evidencias/
+README.md
+
+$ docker build --progress=plain -t diabetes-api:1.0 .
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 710B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.11-slim
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 188B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 233.33kB done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#5 resolve docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 0.0s done
+#5 DONE 0.0s
+
+#6 [2/6] WORKDIR /app
+#6 CACHED
+
+#7 [3/6] COPY requirements.txt .
+#7 CACHED
+
+#8 [4/6] RUN pip install --no-cache-dir -r requirements.txt
+#8 0.682 Collecting fastapi==0.115.5 (from -r requirements.txt (line 1))
+#8 0.732   Downloading fastapi-0.115.5-py3-none-any.whl.metadata (27 kB)
+#8 0.765 Collecting uvicorn==0.30.6 (from uvicorn[standard]==0.30.6->-r requirements.txt (line 2))
+#8 0.777   Downloading uvicorn-0.30.6-py3-none-any.whl.metadata (6.6 kB)
+#8 0.845 Collecting scikit-learn==1.5.2 (from -r requirements.txt (line 3))
+#8 0.857   Downloading scikit_learn-1.5.2-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (13 kB)
+#8 0.927 Collecting pandas==2.2.3 (from -r requirements.txt (line 4))
+#8 0.940   Downloading pandas-2.2.3-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.whl.metadata (89 kB)
+#8 0.953      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 89.9/89.9 kB 8.0 MB/s eta 0:00:00
+#8 0.979 Collecting joblib==1.4.2 (from -r requirements.txt (line 5))
+#8 0.991   Downloading joblib-1.4.2-py3-none-any.whl.metadata (5.4 kB)
+#8 1.064 Collecting pydantic==2.9.2 (from -r requirements.txt (line 6))
+#8 1.077   Downloading pydantic-2.9.2-py3-none-any.whl.metadata (149 kB)
+#8 1.084      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 149.4/149.4 kB 25.4 MB/s eta 0:00:00
+#8 1.118 Collecting starlette<0.42.0,>=0.40.0 (from fastapi==0.115.5->-r requirements.txt (line 1))
+#8 1.130   Downloading starlette-0.41.3-py3-none-any.whl.metadata (6.0 kB)
+#8 1.158 Collecting typing-extensions>=4.8.0 (from fastapi==0.115.5->-r requirements.txt (line 1))
+#8 1.169   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#8 1.193 Collecting click>=7.0 (from uvicorn==0.30.6->uvicorn[standard]==0.30.6->-r requirements.txt (line 2))
+#8 1.204   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#8 1.219 Collecting h11>=0.8 (from uvicorn==0.30.6->uvicorn[standard]==0.30.6->-r requirements.txt (line 2))
+#8 1.231   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#8 1.363 Collecting numpy>=1.19.5 (from scikit-learn==1.5.2->-r requirements.txt (line 3))
+#8 1.375   Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl.metadata (6.6 kB)
+#8 1.438 Collecting scipy>=1.6.0 (from scikit-learn==1.5.2->-r requirements.txt (line 3))
+#8 1.450   Downloading scipy-1.17.1-cp311-cp311-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl.metadata (62 kB)
+#8 1.453      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.1/62.1 kB 24.1 MB/s eta 0:00:00
+#8 1.471 Collecting threadpoolctl>=3.1.0 (from scikit-learn==1.5.2->-r requirements.txt (line 3))
+#8 1.482   Downloading threadpoolctl-3.8.0-py3-none-any.whl.metadata (29 kB)
+#8 1.523 Collecting python-dateutil>=2.8.2 (from pandas==2.2.3->-r requirements.txt (line 4))
+#8 1.534   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+#8 1.578 Collecting pytz>=2020.1 (from pandas==2.2.3->-r requirements.txt (line 4))
+#8 1.591   Downloading pytz-2026.6-py2.py3-none-any.whl.metadata (22 kB)
+#8 1.609 Collecting tzdata>=2022.7 (from pandas==2.2.3->-r requirements.txt (line 4))
+#8 1.621   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+#8 1.639 Collecting annotated-types>=0.6.0 (from pydantic==2.9.2->-r requirements.txt (line 6))
+#8 1.651   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#8 1.990 Collecting pydantic-core==2.23.4 (from pydantic==2.9.2->-r requirements.txt (line 6))
+#8 2.005   Downloading pydantic_core-2.23.4-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (6.6 kB)
+#8 2.038 Collecting httptools>=0.5.0 (from uvicorn[standard]==0.30.6->-r requirements.txt (line 2))
+#8 2.051   Downloading httptools-0.9.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (3.5 kB)
+#8 2.092 Collecting python-dotenv>=0.13 (from uvicorn[standard]==0.30.6->-r requirements.txt (line 2))
+#8 2.105   Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+#8 2.137 Collecting pyyaml>=5.1 (from uvicorn[standard]==0.30.6->-r requirements.txt (line 2))
+#8 2.148   Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (2.3 kB)
+#8 2.180 Collecting uvloop!=0.15.0,!=0.15.1,>=0.14.0 (from uvicorn[standard]==0.30.6->-r requirements.txt (line 2))
+#8 2.193   Downloading uvloop-0.23.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (5.1 kB)
+#8 2.238 Collecting watchfiles>=0.13 (from uvicorn[standard]==0.30.6->-r requirements.txt (line 2))
+#8 2.250   Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (4.9 kB)
+#8 2.316 Collecting websockets>=10.4 (from uvicorn[standard]==0.30.6->-r requirements.txt (line 2))
+#8 2.329   Downloading websockets-17.4-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl.metadata (6.3 kB)
+#8 2.370 Collecting anyio<5,>=3.4.0 (from starlette<0.42.0,>=0.40.0->fastapi==0.115.5->-r requirements.txt (line 1))
+#8 2.382   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#8 2.412 Collecting idna>=2.8 (from anyio<5,>=3.4.0->starlette<0.42.0,>=0.40.0->fastapi==0.115.5->-r requirements.txt (line 1))
+#8 2.424   Downloading idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+#8 2.441 Downloading fastapi-0.115.5-py3-none-any.whl (94 kB)
+#8 2.445    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 94.9/94.9 kB 31.8 MB/s eta 0:00:00
+#8 2.457 Downloading uvicorn-0.30.6-py3-none-any.whl (62 kB)
+#8 2.459    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.8/62.8 kB 32.3 MB/s eta 0:00:00
+#8 2.472 Downloading scikit_learn-1.5.2-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (12.5 MB)
+#8 2.767    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.5/12.5 MB 42.8 MB/s eta 0:00:00
+#8 2.782 Downloading pandas-2.2.3-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (15.6 MB)
+#8 3.027    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.6/15.6 MB 83.4 MB/s eta 0:00:00
+#8 3.042 Downloading joblib-1.4.2-py3-none-any.whl (301 kB)
+#8 3.047    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 301.8/301.8 kB 111.3 MB/s eta 0:00:00
+#8 3.061 Downloading pydantic-2.9.2-py3-none-any.whl (434 kB)
+#8 3.067    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 434.9/434.9 kB 108.2 MB/s eta 0:00:00
+#8 3.080 Downloading pydantic_core-2.23.4-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (1.8 MB)
+#8 3.101    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.8/1.8 MB 95.6 MB/s eta 0:00:00
+#8 3.115 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#8 3.127 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#8 3.129    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 126.2/126.2 kB 352.5 MB/s eta 0:00:00
+#8 3.143 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#8 3.156 Downloading httptools-0.9.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (498 kB)
+#8 3.166    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 498.1/498.1 kB 62.0 MB/s eta 0:00:00
+#8 3.181 Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl (16.0 MB)
+#8 3.373    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.0/16.0 MB 99.0 MB/s eta 0:00:00
+#8 3.385 Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+#8 3.388    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 92.9/92.9 kB 39.2 MB/s eta 0:00:00
+#8 3.402 Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+#8 3.413 Downloading pytz-2026.6-py2.py3-none-any.whl (506 kB)
+#8 3.421    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 506.3/506.3 kB 81.9 MB/s eta 0:00:00
+#8 3.434 Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (810 kB)
+#8 3.444    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 810.9/810.9 kB 96.5 MB/s eta 0:00:00
+#8 3.457 Downloading scipy-1.17.1-cp311-cp311-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl (33.1 MB)
+#8 3.848    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 33.1/33.1 MB 91.5 MB/s eta 0:00:00
+#8 3.862 Downloading starlette-0.41.3-py3-none-any.whl (73 kB)
+#8 3.864    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 73.2/73.2 kB 256.8 MB/s eta 0:00:00
+#8 3.877 Downloading threadpoolctl-3.8.0-py3-none-any.whl (32 kB)
+#8 3.893 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#8 3.895    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.6/45.6 kB 189.2 MB/s eta 0:00:00
+#8 3.906 Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+#8 3.912    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 348.2/348.2 kB 94.9 MB/s eta 0:00:00
+#8 3.926 Downloading uvloop-0.23.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (3.9 MB)
+#8 3.969    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 97.7 MB/s eta 0:00:00
+#8 3.983 Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (454 kB)
+#8 3.990    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 455.0/455.0 kB 75.1 MB/s eta 0:00:00
+#8 4.003 Downloading websockets-17.4-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (227 kB)
+#8 4.007    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 227.3/227.3 kB 96.2 MB/s eta 0:00:00
+#8 4.021 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#8 4.023    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 134.5/134.5 kB 227.0 MB/s eta 0:00:00
+#8 4.037 Downloading idna-3.21-py3-none-any.whl (69 kB)
+#8 4.039    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 69.8/69.8 kB 231.2 MB/s eta 0:00:00
+#8 4.200 Installing collected packages: pytz, websockets, uvloop, tzdata, typing-extensions, threadpoolctl, pyyaml, python-dotenv, numpy, joblib, idna, httptools, h11, click, annotated-types, uvicorn, scipy, python-dateutil, pydantic-core, anyio, watchfiles, starlette, scikit-learn, pydantic, pandas, fastapi
+#8 9.451 Successfully installed annotated-types-0.8.0 anyio-4.16.0 click-8.5.1 fastapi-0.115.5 h11-0.16.0 httptools-0.9.0 idna-3.21 joblib-1.4.2 numpy-2.4.6 pandas-2.2.3 pydantic-2.9.2 pydantic-core-2.23.4 python-dateutil-4.0.0 python-dotenv-1.2.4 pytz-2026.6 pyyaml-6.0.4 scikit-learn-1.5.2 scipy-1.17.1 starlette-0.41.3 threadpoolctl-3.8.0 typing-extensions-4.16.0 tzdata-2026.6 uvicorn-0.30.6 uvloop-0.23.0 watchfiles-1.3.0 websockets-17.4
+#8 9.451 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+#8 9.513 
+#8 9.513 [notice] A new release of pip is available: 24.0 -> 26.3
+#8 9.513 [notice] To update, run: pip install --upgrade pip
+#8 DONE 10.0s
+
+#9 [5/6] COPY app/ app/
+#9 DONE 0.0s
+
+#10 [6/6] COPY model/ model/
+#10 DONE 0.0s
+
+#11 exporting to image
+#11 exporting layers
+#11 exporting layers 5.5s done
+#11 exporting manifest sha256:ca329f100d27c8c6eee8143a547c5405ebb5d01a804f42b4a1a72358a467775c done
+#11 exporting config sha256:1af243bd85e2bbd83ff2176752d0a0f801835c9cb851833bf266316e3501bf52 done
+#11 exporting attestation manifest sha256:020782c4b6eb91231f0223263defc46bf43206f422badcea4adea610b70c39b6 done
+#11 exporting manifest list sha256:7febb3c80ffbdbf1b23daf18f447819a37746f2fd00146f484ba8ae855226e71 done
+#11 naming to docker.io/library/diabetes-api:1.0 done
+#11 unpacking to docker.io/library/diabetes-api:1.0
+#11 unpacking to docker.io/library/diabetes-api:1.0 1.4s done
+#11 DONE 6.9s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/7pe4gx2am3ekts2a650huyyp6
+
+$ docker images diabetes-api
+IMAGE              ID             DISK USAGE   CONTENT SIZE   EXTRA
+diabetes-api:1.0   7febb3c80ffb        771MB          165MB        
+## 3) Contenedor con el puerto 8000 publicado
+
+$ docker run -d --name diabetes-api -p 8000:8000 diabetes-api:1.0
+89692e50fb2aa25df666d3ef9b833d1dc3ce2f677422b07ea6c00b0e5e4ef48b
+
+$ docker ps --filter name=diabetes-api
+CONTAINER ID   IMAGE              COMMAND                  CREATED        STATUS        PORTS                                         NAMES
+89692e50fb2a   diabetes-api:1.0   "uvicorn app.main:ap…"   1 second ago   Up 1 second   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp   diabetes-api
+
+$ curl -s http://localhost:8000/
+{"message":"Diabetes Progression API","endpoints":["/health","/model","/predict","/docs"]}
+$ curl -s http://localhost:8000/health
+{"status":"ok","model_loaded":true}
+$ curl -s http://localhost:8000/model
+{"dataset":"sklearn diabetes (442 pacientes)","model":"StandardScaler + GradientBoostingRegressor","features":["age","sex","bmi","bp","tc","ldl","hdl","tch","ltg","glu"],"n_train":353,"n_test":89,"cv_r2_mean":0.4456,"test_r2":0.4092,"test_mae":41.63,"baseline_mae":61.14,"trained_at":"2026-12-06T18:11:41+00:00"}## 4) Predicción
+
+$ curl -s -X POST http://localhost:8000/predict -H 'Content-Type: application/json' -d @ejemplo_paciente.json
+{"progression":194.0,"interpretation":"Progresión media (escala del dataset: ~25 a 346)","model":"StandardScaler + GradientBoostingRegressor"}
+$ curl -s -X POST http://localhost:8000/predict -H 'Content-Type: application/json' -d '{"age": 35, "sex": 1, "bmi": 22.0, "bp": 85, "tc": 170, "ldl": 100, "hdl": 60, "tch": 3, "ltg": 4.2, "glu": 85}'
+{"progression":99.1,"interpretation":"Progresión baja (escala del dataset: ~25 a 346)","model":"StandardScaler + GradientBoostingRegressor"}## Validación: un paciente incompleto devuelve 422
+
+$ curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST http://localhost:8000/predict -H 'Content-Type: application/json' -d '{"age": 50}'
+HTTP 422
+## 5) Logs del contenedor
+
+$ docker logs diabetes-api
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+2026-12-06 18:12:00,705 INFO Modelo cargado: StandardScaler + GradientBoostingRegressor | R2 prueba = 0.4092
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     192.168.65.1:45674 - "GET /health HTTP/1.1" 200 OK
+INFO:     192.168.65.1:18952 - "GET / HTTP/1.1" 200 OK
+INFO:     192.168.65.1:32957 - "GET /health HTTP/1.1" 200 OK
+INFO:     192.168.65.1:62059 - "GET /model HTTP/1.1" 200 OK
+2026-12-06 18:12:01,020 INFO Predicción solicitada: {'age': 50.0, 'sex': 2, 'bmi': 32.1, 'bp': 101.0, 'tc': 157.0, 'ldl': 93.2, 'hdl': 38.0, 'tch': 4.0, 'ltg': 4.8598, 'glu': 87.0} -> 194.0
+INFO:     192.168.65.1:51665 - "POST /predict HTTP/1.1" 200 OK
+2026-12-06 18:12:01,034 INFO Predicción solicitada: {'age': 35.0, 'sex': 1, 'bmi': 22.0, 'bp': 85.0, 'tc': 170.0, 'ldl': 100.0, 'hdl': 60.0, 'tch': 3.0, 'ltg': 4.2, 'glu': 85.0} -> 99.1
+INFO:     192.168.65.1:41983 - "POST /predict HTTP/1.1" 200 OK
+INFO:     192.168.65.1:48469 - "POST /predict HTTP/1.1" 422 Unprocessable Entity
+INFO:     192.168.65.1:23343 - "GET / HTTP/1.1" 200 OK
+INFO:     192.168.65.1:23343 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     192.168.65.1:65166 - "GET /docs HTTP/1.1" 200 OK
+INFO:     192.168.65.1:65166 - "GET /openapi.json HTTP/1.1" 200 OK
+2026-12-06 18:15:32,737 INFO Predicción solicitada: {'age': 50.0, 'sex': 2, 'bmi': 32.1, 'bp': 101.0, 'tc': 157.0, 'ldl': 93.2, 'hdl': 38.0, 'tch': 4.0, 'ltg': 4.8598, 'glu': 87.0} -> 194.0
+INFO:     192.168.65.1:29141 - "POST /predict HTTP/1.1" 200 OK
+2026-12-06 18:15:34,903 INFO Predicción solicitada: {'age': 50.0, 'sex': 2, 'bmi': 32.1, 'bp': 101.0, 'tc': 157.0, 'ldl': 93.2, 'hdl': 38.0, 'tch': 4.0, 'ltg': 4.8598, 'glu': 87.0} -> 194.0
+INFO:     192.168.65.1:29141 - "POST /predict HTTP/1.1" 200 OK

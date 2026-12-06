@@ -1,0 +1,216 @@
+
+$ find . -type f | sort
+./.dockerignore
+./app.py
+./docker-compose.yml
+./Dockerfile
+./init.sql
+./requirements.txt
+./static/estilo.css
+./templates/usuarios.html
+
+$ docker compose down -v --remove-orphans
+
+$ docker compose up -d --build
+ Image practica3-flask-mysql-web Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 590B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 30B
+#2 transferring dockerfile: 361B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.9-slim
+#3 DONE 0.4s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 65B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 1.20kB done
+#5 DONE 0.0s
+
+#6 [1/5] FROM docker.io/library/python:3.9-slim@sha256:2d97f6910b16bd338d3060f261f53f144965f755599aab1acda1e13cf1731b1b
+#6 resolve docker.io/library/python:3.9-slim@sha256:2d97f6910b16bd338d3060f261f53f144965f755599aab1acda1e13cf1731b1b done
+#6 DONE 0.0s
+
+#7 [2/5] WORKDIR /app
+#7 CACHED
+
+#8 [3/5] COPY requirements.txt .
+#8 CACHED
+
+#9 [4/5] RUN pip install -r requirements.txt
+#9 CACHED
+
+#10 [5/5] COPY . .
+#10 DONE 0.0s
+
+#11 exporting to image
+#11 exporting layers 0.0s done
+#11 exporting manifest sha256:6c35aa72b9912d71a22f10f4cbb2a38517d4c6009f488729ce61ae0db3154138 done
+#11 exporting config sha256:95d3fc8fc20e37983931866125fd442de4857eba593c9c28fd8bbafdf996ed05 done
+#11 exporting attestation manifest sha256:caec7d71ad5cfa271c40fdeccf82fbd0baef0f82c8195f384479efbddd1c6d8b done
+#11 exporting manifest list sha256:23ed2efcc59f3da39d6149ec090e57713cb14222176a71afb4d7747451fcb263 done
+#11 naming to docker.io/library/practica3-flask-mysql-web:latest done
+#11 unpacking to docker.io/library/practica3-flask-mysql-web:latest 0.0s done
+#11 DONE 0.1s
+
+#12 resolving provenance for metadata file
+#12 DONE 0.0s
+ Image practica3-flask-mysql-web Built 
+ Volume practica3-flask-mysql_db_data Creating 
+ Network practica3-flask-mysql_default Creating 
+ Volume practica3-flask-mysql_db_data Creating 
+ Network practica3-flask-mysql_default Creating 
+ Volume practica3-flask-mysql_db_data Created 
+ Volume practica3-flask-mysql_db_data Created 
+ Network practica3-flask-mysql_default Created 
+ Network practica3-flask-mysql_default Created 
+ Container practica3-flask-mysql-db-1 Creating 
+ Container practica3-flask-mysql-db-1 Created 
+ Container practica3-flask-mysql-web-1 Creating 
+ Container practica3-flask-mysql-web-1 Created 
+ Container practica3-flask-mysql-db-1 Starting 
+ Container practica3-flask-mysql-db-1 Started 
+ Container practica3-flask-mysql-web-1 Starting 
+ Container practica3-flask-mysql-web-1 Started 
+## Esperando a que MySQL ejecute init.sql y Flask responda...
+
+$ docker compose ps
+NAME                          IMAGE                       COMMAND                  SERVICE   CREATED         STATUS         PORTS
+practica3-flask-mysql-db-1    mysql:8.0                   "docker-entrypoint.s…"   db        6 seconds ago   Up 5 seconds   3306/tcp, 33060/tcp
+practica3-flask-mysql-web-1   practica3-flask-mysql-web   "python app.py"          web       6 seconds ago   Up 5 seconds   0.0.0.0:5001->5000/tcp, [::]:5001->5000/tcp
+
+$ docker ps
+CONTAINER ID   IMAGE                       COMMAND                  CREATED          STATUS          PORTS                                         NAMES
+c628b7847f5b   practica3-flask-mysql-web   "python app.py"          6 seconds ago    Up 5 seconds    0.0.0.0:5001->5000/tcp, [::]:5001->5000/tcp   practica3-flask-mysql-web-1
+6bf11f4ad257   mysql:8.0                   "docker-entrypoint.s…"   6 seconds ago    Up 5 seconds    3306/tcp, 33060/tcp                           practica3-flask-mysql-db-1
+89692e50fb2a   diabetes-api:1.0            "uvicorn app.main:ap…"   13 minutes ago   Up 13 minutes   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp   diabetes-api
+
+$ curl -s http://localhost:5001
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Usuarios</title>
+    <link rel="stylesheet" href="/static/estilo.css">
+</head>
+<body>
+    <h1>Usuarios almacenados en MySQL</h1>
+    <ul>
+        
+            <li>Ana - 25 años</li>
+        
+            <li>Carlos - 31 años</li>
+        
+            <li>Laura - 28 años</li>
+        
+    </ul>
+</body>
+</html>
+$ docker compose exec -T db mysql -uroot -pexample test_db -e 'SELECT * FROM usuarios;'
+mysql: [Warning] Using a password on the command line interface can be insecure.
+id	nombre	edad
+1	Ana	25
+2	Carlos	31
+3	Laura	28
+
+$ docker volume ls
+DRIVER    VOLUME NAME
+local     practica3-flask-mysql_db_data
+local     slurm-docker-cluster_etc_munge
+local     slurm-docker-cluster_etc_slurm
+local     slurm-docker-cluster_home_ood
+local     slurm-docker-cluster_opt_modulefiles
+local     slurm-docker-cluster_slurm_jobdir
+local     slurm-docker-cluster_spack_root
+local     slurm-docker-cluster_var_lib_mysql
+local     slurm-docker-cluster_var_log_slurm
+## Persistencia: se agrega un usuario, se baja y se vuelve a subir Compose
+
+$ docker compose exec -T db mysql -uroot -pexample test_db -e "INSERT INTO usuarios (nombre, edad) VALUES ('Eduardo', 22);"
+mysql: [Warning] Using a password on the command line interface can be insecure.
+
+$ docker compose down
+ Container practica3-flask-mysql-web-1 Stopping 
+ Container practica3-flask-mysql-web-1 Stopped 
+ Container practica3-flask-mysql-web-1 Removing 
+ Container practica3-flask-mysql-web-1 Removed 
+ Container practica3-flask-mysql-db-1 Stopping 
+ Container practica3-flask-mysql-db-1 Stopped 
+ Container practica3-flask-mysql-db-1 Removing 
+ Container practica3-flask-mysql-db-1 Removed 
+ Network practica3-flask-mysql_default Removing 
+ Network practica3-flask-mysql_default Removed 
+
+$ docker compose up -d
+ Network practica3-flask-mysql_default Creating 
+ Network practica3-flask-mysql_default Creating 
+ Network practica3-flask-mysql_default Created 
+ Network practica3-flask-mysql_default Created 
+ Container practica3-flask-mysql-db-1 Creating 
+ Container practica3-flask-mysql-db-1 Created 
+ Container practica3-flask-mysql-web-1 Creating 
+ Container practica3-flask-mysql-web-1 Created 
+ Container practica3-flask-mysql-db-1 Starting 
+ Container practica3-flask-mysql-db-1 Started 
+ Container practica3-flask-mysql-web-1 Starting 
+ Container practica3-flask-mysql-web-1 Started 
+
+$ curl -s http://localhost:5001
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Usuarios</title>
+    <link rel="stylesheet" href="/static/estilo.css">
+</head>
+<body>
+    <h1>Usuarios almacenados en MySQL</h1>
+    <ul>
+        
+            <li>Ana - 25 años</li>
+        
+            <li>Carlos - 31 años</li>
+        
+            <li>Laura - 28 años</li>
+        
+            <li>Eduardo - 22 años</li>
+        
+    </ul>
+</body>
+</html>
+$ docker compose logs web | tail -n 15
+web-1  | Ruta raíz detectada por Flask: /app
+web-1  | Carpeta de templates: templates
+web-1  | Carpeta static: /app/static
+web-1  |  * Serving Flask app 'app'
+web-1  |  * Debug mode: off
+web-1  | [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+web-1  |  * Running on all addresses (0.0.0.0)
+web-1  |  * Running on http://127.0.0.1:5000
+web-1  |  * Running on http://172.19.0.3:5000
+web-1  | [33mPress CTRL+C to quit[0m
+web-1  | 192.168.65.1 - - [06/Dec/2026 18:26:01] "GET / HTTP/1.1" 200 -
+web-1  | 192.168.65.1 - - [06/Dec/2026 18:26:01] "GET / HTTP/1.1" 200 -
+web-1  | 192.168.65.1 - - [06/Dec/2026 18:26:53] "GET / HTTP/1.1" 200 -
+web-1  | 192.168.65.1 - - [06/Dec/2026 18:26:53] "GET /static/estilo.css HTTP/1.1" 200 -
+web-1  | 192.168.65.1 - - [06/Dec/2026 18:26:53] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+
+$ docker compose down -v
+ Container practica3-flask-mysql-web-1 Stopping 
+ Container practica3-flask-mysql-web-1 Stopped 
+ Container practica3-flask-mysql-web-1 Removing 
+ Container practica3-flask-mysql-web-1 Removed 
+ Container practica3-flask-mysql-db-1 Stopping 
+ Container practica3-flask-mysql-db-1 Stopped 
+ Container practica3-flask-mysql-db-1 Removing 
+ Container practica3-flask-mysql-db-1 Removed 
+ Network practica3-flask-mysql_default Removing 
+ Volume practica3-flask-mysql_db_data Removing 
+ Volume practica3-flask-mysql_db_data Removed 
+ Network practica3-flask-mysql_default Removed 
